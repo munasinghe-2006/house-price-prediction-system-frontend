@@ -15,6 +15,11 @@ function App() {
   const [isOptionsLoading, setIsOptionsLoading] = useState(false);
   const [OptionsError, setOptionsError] = useState("");
 
+  const [predictedPrice, setPredictedPrice] = useState(null);
+
+  const [isPredicting, setIsPredicting] = useState(false);
+  const [predictError, setPredictError] = useState("");
+
   const {
    register,
    handleSubmit,
@@ -32,7 +37,7 @@ function App() {
         setAreaTypes(response.data.area_types);
         setLocationTypes(response.data.location_types);
       } catch (error) {
-        console.log("error occured while fetching options : ${error}");
+        console.log(`Error occurred while fetching options: ${error}`);
         setOptionsError("Failed to fetch options. .");
       } finally {
         setIsOptionsLoading(false);
@@ -42,8 +47,24 @@ function App() {
     fetchOptions();
   }, []);  
 
-  function onSubmit(data) {
-   console.log(data);
+  async function onSubmit(data) {
+    try {
+      setIsPredicting(true);
+      setPredictError("");
+      
+      console.log(data);
+      const response = await api.post("/predict", data);
+
+      setPredictedPrice(response.data.prediction);
+    } catch (error) {
+      console.log(error.response?.data);
+      setPredictError("Failed to predict price.");
+    } finally {
+      setIsPredicting(false);
+    }
+   
+    
+
   }
   return (
     <div className="container">
@@ -59,7 +80,7 @@ function App() {
             <label>Area Type</label>
             <select
               disabled={isOptionsLoading}
-              {...register("areaType", {
+              {...register("area_type", {
                 required: "Area Type is required."
               })}
 >
@@ -72,8 +93,8 @@ function App() {
               ))}
             </select>
 
-            {errors.areaType && (
-              <p className="error">{errors.areaType.message}</p>
+            {errors.area_type && (
+              <p className="error">{errors.area_type.message}</p>
             )}
           </div>
 
@@ -104,16 +125,17 @@ function App() {
             <input
               type="number"
               placeholder="Example: 1170"
-              {...register("totalSqft", {
-                required: "Total Sqft is required.",
-                min: {
-                  value: 1,
-                  message: "Total Sqft must be greater than zero."
-                }
+              {...register("total_sqft", {
+                  required: "Total Sqft is required.",
+                  valueAsNumber: true,
+                  min: {
+                     value: 1,
+                     message: "Total Sqft must be greater than zero."
+                  }
               })}
             />
-            {errors.totalSqft && (
-              <p className="error">{errors.totalSqft.message}</p>
+            {errors.total_sqft && (
+              <p className="error">{errors.total_sqft.message}</p>
             )}
           </div>
 
@@ -123,7 +145,8 @@ function App() {
               type="number"
               placeholder="Example: 2"
               {...register("bath", {
-                required: "Bath count is required."
+                required: "Bath count is required.",
+                valueAsNumber: true
               })}
             />
             {errors.bath && (
@@ -137,7 +160,8 @@ function App() {
               type="number"
               placeholder="Example: 2"
               {...register("bhk", {
-                required: "BHK count  is required."
+                required: "BHK count  is required.",
+                valueAsNumber: true
               })}
             />
             {errors.bhk && (
@@ -151,7 +175,8 @@ function App() {
               type="number"
               placeholder="Example: 1"
               {...register("balcony", {
-                required: "Balcony count is required."
+                required: "Balcony count is required.",
+                valueAsNumber: true
               })}
             />
             {errors.balcony && (
@@ -159,10 +184,28 @@ function App() {
             )} 
           </div>
 
-          <button type="submit">
-            Predict Price
+          <button
+          disabled={isPredicting || isOptionsLoading}
+          type="submit">
+            {isPredicting ? "Predicting..." : "Predict Price"}
           </button>
+          
         </form>
+
+        {predictError && (
+          <p className="prediction-error-message">
+            {predictError}
+          </p>
+        )}
+
+        {predictedPrice !== null && (
+          <div className="prediction-success-container">
+            <p className="prediction-success-title">Predicted Price</p>
+            <p className="prediction-success-value">
+              {predictedPrice} lakhs
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

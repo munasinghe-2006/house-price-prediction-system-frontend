@@ -32,7 +32,7 @@ body {
   font-weight: bold;
 }
 
-.card p {
+.card > p {
   text-align: center;
   color: #777;
   font-size: 14px;
@@ -88,4 +88,45 @@ button:hover {
   margin-top: 5px;
   font-weight: 500;
   text-align: left;
+}
+
+
+.prediction-error-message {
+  margin-top: 1.25rem;           
+  border-radius: 0.5rem;         
+  background-color: #fef2f2;     
+  padding-left: 1rem;            
+  padding-right: 1rem;           
+  padding-top: 0.75rem;         
+  padding-bottom: 0.75rem;       
+  font-size: 0.875rem;           
+  color: #b91c1c; 
+  text-align: left;               
+}
+
+
+.prediction-success-container {
+  margin-top: 1.25rem;          
+  border-radius: 0.5rem;        
+  background-color: #f0fdf4;     
+  padding-left: 1rem;            
+  padding-right: 1rem;          
+  padding-top: 1rem;             
+  padding-bottom: 1rem;          
+  text-align: center;            
+}
+
+
+.prediction-success-value {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #166534;
+}
+
+.prediction-success-title {
+  font-size: 0.875rem;
+  color: #15803d;
+  margin: 0;
+  margin-bottom: 0.25rem;
 }
