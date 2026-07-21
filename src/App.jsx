@@ -4,16 +4,16 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 
 const api = axios.create({
-  baseURL: "http://localhost:8000",
+  baseURL: import.meta.env.VITE_API_URL,
 });
 
-function App() {
+function PredictionForm() {
 
   const [areaTypes, setAreaTypes] = useState([]);
   const [locationTypes, setLocationTypes] = useState([]);
 
   const [isOptionsLoading, setIsOptionsLoading] = useState(false);
-  const [OptionsError, setOptionsError] = useState("");
+  const [optionsError, setOptionsError] = useState("");
 
   const [predictedPrice, setPredictedPrice] = useState(null);
 
@@ -33,6 +33,7 @@ function App() {
         setOptionsError("");
 
         const response = await api.get("/options");
+        console.log(response.data);
 
         setAreaTypes(response.data.area_types);
         setLocationTypes(response.data.location_types);
@@ -86,7 +87,7 @@ function App() {
 >
               <option value="">{isOptionsLoading ? "Loading..." : "Select area type"}</option>
 
-              {areaTypes.map((option) => (
+              {areaTypes?.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
@@ -108,7 +109,7 @@ function App() {
 >
               <option value="">{isOptionsLoading ? "Loading..." : "Select location"}</option>
 
-              {locationTypes.map((option) => (
+              {locationTypes?.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
@@ -211,4 +212,5 @@ function App() {
   );
 }
 
-export default App;
+export default PredictionForm;
+
